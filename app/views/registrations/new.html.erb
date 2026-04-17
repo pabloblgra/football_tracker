@@ -1,0 +1,34 @@
+<div class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mt-12">
+  <h1 class="text-3xl font-black mb-6 text-gray-900">Crear Cuenta</h1>
+  <%= form_with model: @user, url: signup_path, local: true, class: "space-y-5" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="bg-red-50 p-4 rounded-2xl text-red-700 text-sm border border-red-100 mb-4">
+        <ul class="list-disc list-inside font-medium">
+          <% @user.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <div>
+      <%= f.label :name, "Nombre completo", class: "block text-sm font-bold text-gray-700 mb-2" %>
+      <%= f.text_field :name, class: "w-full border border-gray-200 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all", placeholder: "Ej: Juan Pérez", required: true %>
+    </div>
+    <div>
+      <%= f.label :email, "Correo electrónico", class: "block text-sm font-bold text-gray-700 mb-2" %>
+      <%= f.email_field :email, class: "w-full border border-gray-200 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all", placeholder: "tu@email.com", required: true %>
+    </div>
+    <div>
+      <%= f.label :password, "Contraseña", class: "block text-sm font-bold text-gray-700 mb-2" %>
+      <%= f.password_field :password, class: "w-full border border-gray-200 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all", placeholder: "Mínimo 6 caracteres", required: true %>
+    </div>
+    <div>
+      <%= f.label :password_confirmation, "Confirmar contraseña", class: "block text-sm font-bold text-gray-700 mb-2" %>
+      <%= f.password_field :password_confirmation, class: "w-full border border-gray-200 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all", placeholder: "Repite tu contraseña", required: true %>
+    </div>
+    <%= f.submit "Registrarse", class: "w-full bg-blue-600 text-white p-4 rounded-2xl font-bold hover:bg-blue-700 cursor-pointer shadow-lg shadow-blue-200 transition-all active:scale-[0.98]" %>
+  <% end %>
+  <p class="mt-8 text-center text-gray-500 text-sm font-medium">
+    ¿Ya tienes cuenta? <%= link_to "Inicia sesión", login_path, class: "text-blue-600 font-bold hover:underline" %>
+  </p>
+</div>

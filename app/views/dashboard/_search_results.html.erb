@@ -1,0 +1,23 @@
+<%= turbo_frame_tag "search_results" do %>
+  <% if api_error %>
+    <div class="text-red-500 text-sm font-bold mt-2 p-3 bg-red-50 rounded-xl border border-red-200">Error de conexión con la API-Football.</div>
+  <% elsif teams.present? %>
+    <div class="mt-4 space-y-2 max-h-60 overflow-y-auto pr-2">
+      <% teams.each do |team_data| %>
+        <% team = team_data['team'] %>
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-blue-300 transition-colors">
+          <div class="flex items-center gap-3">
+            <img src="<%= team['logo'] %>" class="w-8 h-8 object-contain bg-white rounded-lg p-1 shadow-sm">
+            <div>
+              <span class="text-sm font-bold text-gray-900 block"><%= team['name'] %></span>
+              <span class="text-xs text-gray-500"><%= team['country'] %></span>
+            </div>
+          </div>
+          <%= button_to "Añadir", favorite_teams_path(team_api_id: team['id'], name: team['name'], logo: team['logo'], country: team['country']), method: :post, class: "bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm" %>
+        </div>
+      <% end %>
+    </div>
+  <% elsif params[:query].present? %>
+    <div class="text-gray-500 text-sm mt-4 p-3 bg-gray-50 rounded-xl text-center italic">No se encontraron equipos.</div>
+  <% end %>
+<% end %>

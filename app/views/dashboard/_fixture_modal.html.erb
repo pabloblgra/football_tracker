@@ -1,0 +1,83 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm transition-opacity" id="fixture-modal-overlay">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative animate-in fade-in zoom-in duration-200">
+      
+      <!-- Header -->
+      <div class="sticky top-0 bg-white border-b border-gray-100 p-6 flex justify-between items-center z-10">
+        <div>
+          <h3 class="text-xl font-black text-gray-900">Análisis del Partido</h3>
+          <p class="text-xs text-gray-400 font-bold uppercase tracking-widest"><%= fixture.dig("league", "name") %> • <%= fixture.dig("league", "round") %></p>
+        </div>
+        <%= link_to root_path, class: "text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-all" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        <% end %>
+      </div>
+
+      <div class="p-8">
+        <!-- Main Comparison -->
+        <div class="flex items-stretch gap-4 mb-8">
+          <% ["home", "away"].each do |side| %>
+            <% team = fixture.dig("teams", side) %>
+            <% is_favorite = current_user.teams.exists?(team_api_id: team["id"]) %>
+            <div class="flex-1 p-6 rounded-2xl border-2 <%= is_favorite ? 'border-blue-500 bg-blue-50/30' : 'border-gray-100 bg-gray-50/30' %> flex flex-col items-center text-center relative overflow-hidden">
+              <% unless is_favorite %>
+                <div class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-tighter">El Rival</div>
+              <% else %>
+                <div class="absolute top-0 left-0 bg-blue-500 text-white text-[10px] font-black px-3 py-1 rounded-br-xl uppercase tracking-tighter">Tu Equipo</div>
+              <% end %>
+              
+              <img src="<%= team["logo"] %>" class="w-24 h-24 object-contain mb-4 drop-shadow-lg">
+              <h4 class="text-lg font-black text-gray-900 leading-tight mb-1"><%= team["name"] %></h4>
+              <span class="text-3xl font-black text-gray-900 mt-auto"><%= fixture.dig("goals", side) %></span>
+            </div>
+            
+            <% if side == "home" %>
+              <div class="flex items-center text-2xl font-black text-gray-200 italic">VS</div>
+            <% end %>
+          <% end %>
+        </div>
+
+        <!-- Detailed Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h5 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b pb-2">Información del Partido</h5>
+            <div class="space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500 font-medium">Estado</span>
+                <span class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded"><%= fixture.dig("fixture", "status", "long") %></span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500 font-medium">Árbitro</span>
+                <span class="font-bold text-gray-800"><%= fixture.dig("fixture", "referee") || "TBA" %></span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500 font-medium">Resultado al Descanso</span>
+                <span class="font-bold text-gray-800"><%= fixture.dig("score", "halftime", "home") %> - <%= fixture.dig("score", "halftime", "away") %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h5 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b pb-2">Detalles del Estadio</h5>
+            <div class="space-y-3">
+              <div class="flex flex-col text-sm">
+                <span class="text-gray-500 font-medium mb-1">Estadio</span>
+                <span class="font-bold text-gray-800"><%= fixture.dig("fixture", "venue", "name") %></span>
+              </div>
+              <div class="flex flex-col text-sm">
+                <span class="text-gray-500 font-medium mb-1">Ubicación</span>
+                <span class="font-bold text-gray-800"><%= fixture.dig("fixture", "venue", "city") %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 bg-gray-50 text-center border-t border-gray-100">
+        <p class="text-xs text-gray-400 font-medium italic">Datos simulados de la temporada 2023 para demostración técnica.</p>
+      </div>
+    </div>
+  </div>
+<% end %>

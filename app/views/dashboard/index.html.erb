@@ -1,0 +1,168 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <header class="mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+    <div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Football Dashboard</h1>
+      <p class="text-gray-500 text-base md:text-lg mt-1">Gestiona tus equipos favoritos y sigue sus partidos.</p>
+    </div>
+    <div class="flex bg-gray-100 p-1.5 rounded-xl shadow-inner self-start md:self-auto">
+      <button onclick="switchTab('list-panel', this)" data-tab-btn class="px-5 py-2.5 rounded-lg text-sm font-bold bg-blue-600 text-white shadow-sm transition-all w-full md:w-auto">Vista de Lista</button>
+      <button onclick="switchTab('calendar-panel', this)" data-tab-btn class="px-5 py-2.5 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition-all w-full md:w-auto">Calendario</button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+    <div class="lg:col-span-5 space-y-8">
+      <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">Buscar Equipos</h2>
+        <%= form_with url: search_teams_path, method: :get, data: { turbo_frame: "search_results" }, class: "flex gap-2 mb-4" do |f| %>
+          <%= f.text_field :query, placeholder: "Buscar equipos...", class: "block w-full rounded-xl border-gray-300 p-3 border sm:text-sm focus:ring-blue-500 focus:border-blue-500" %>
+          <%= f.submit "Buscar", class: "bg-blue-600 text-white px-5 py-2 rounded-xl font-bold cursor-pointer hover:bg-blue-700 transition-colors" %>
+        <% end %>
+        <%= turbo_frame_tag "search_results" %>
+      </section>
+
+      <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Favoritos</h2>
+        <div class="space-y-3">
+          <% if @favorite_teams.any? %>
+            <% @favorite_teams.each do |team| %>
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-200 hover:bg-white hover:shadow-md transition-all group">
+                <div class="flex items-center gap-3">
+                  <div class="bg-white p-2 rounded-lg shadow-sm border border-gray-100">
+                    <img src="<%= team.logo %>" class="w-8 h-8 object-contain">
+                  </div>
+                  <div>
+                    <div class="font-bold text-gray-900 text-sm"><%= team.name %></div>
+                    <div class="text-xs text-gray-500"><%= team.country %></div>
+                  </div>
+                </div>
+                <%= button_to favorite_team_path(team), method: :delete, class: "text-gray-400 hover:text-red-500 p-2 transition-colors" do %>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+              <p class="text-gray-500 text-sm font-medium">Aún no has añadido ningún favorito.</p>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    </div>
+
+    <div class="lg:col-span-7">
+      <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-gray-900">Próximos Partidos</h2>
+
+      <% if @api_error %>
+        <div class="bg-amber-50 p-4 rounded-xl border-l-4 border-amber-400 mb-6 text-amber-800 text-sm font-bold flex items-center gap-3 shadow-sm">
+          <svg class="w-6 h-6 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          <span>Límite de API alcanzado. Mostrando datos de prueba.</span>
+        </div>
+      <% end %>
+
+      <div id="list-panel" class="space-y-6 block">
+        <% if @upcoming_fixtures.any? %>
+          <% @upcoming_fixtures.each do |fixture| %>
+            <%= link_to fixture_details_path(fixture.dig("fixture", "id")), data: { turbo_frame: "modal" }, class: "block group" do %>
+              <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden group-hover:shadow-xl group-hover:border-blue-300 transition-all border-l-4 border-l-blue-500">
+                
+                <div class="bg-gray-50 px-4 md:px-6 py-3 flex flex-col md:flex-row md:justify-between md:items-center border-b border-gray-200 gap-2">
+                  <div class="flex items-center gap-2">
+                    <img src="<%= fixture.dig("league", "logo") %>" class="w-5 h-5 object-contain opacity-80">
+                    <span class="text-xs font-bold text-gray-600 uppercase tracking-wider"><%= fixture.dig("league", "name") %></span>
+                  </div>
+                  <span class="text-xs font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-lg inline-block text-center md:text-left">
+                    <%= Time.parse(fixture.dig("fixture", "date")).strftime("%d %b %Y • %H:%M") %>
+                  </span>
+                </div>
+
+                <div class="p-6 md:p-8 flex flex-row justify-between items-center bg-white gap-4">
+                  <div class="flex-1 flex flex-col items-center text-center">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center p-3 mb-3 border border-gray-100 group-hover:scale-105 transition-transform shadow-sm">
+                      <img src="<%= fixture.dig("teams", "home", "logo") %>" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm md:text-base font-bold text-gray-900 leading-tight"><%= fixture.dig("teams", "home", "name") %></span>
+                  </div>
+                  
+                  <div class="px-2 md:px-6 flex flex-col items-center">
+                    <div class="text-2xl md:text-4xl font-black text-gray-900 tracking-widest mb-1 italic whitespace-nowrap">
+                      <%= fixture.dig("goals", "home") || '-' %> <span class="text-gray-300 mx-1">-</span> <%= fixture.dig("goals", "away") || '-' %>
+                    </div>
+                    <div class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider text-center"><%= fixture.dig("fixture", "status", "long") %></div>
+                  </div>
+                  
+                  <div class="flex-1 flex flex-col items-center text-center">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center p-3 mb-3 border border-gray-100 group-hover:scale-105 transition-transform shadow-sm">
+                      <img src="<%= fixture.dig("teams", "away", "logo") %>" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm md:text-base font-bold text-gray-900 leading-tight"><%= fixture.dig("teams", "away", "name") %></span>
+                  </div>
+                </div>
+
+                <div class="px-6 py-3 bg-gray-50 flex justify-between items-center border-t border-gray-100 group-hover:bg-blue-50 transition-colors">
+                  <span class="text-xs text-gray-500 font-medium flex items-center gap-1 truncate mr-2">
+                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="truncate text-[10px] md:text-xs"><%= fixture.dig("fixture", "venue", "name") %></span>
+                  </span>
+                  <span class="text-[10px] md:text-xs text-blue-600 font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Detalles &rarr;</span>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="text-center py-20 bg-white rounded-2xl shadow-sm border border-dashed border-gray-300">
+            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <p class="text-gray-500 font-medium">Añade equipos favoritos para ver sus partidos.</p>
+          </div>
+        <% end %>
+      </div>
+
+      <div id="calendar-panel" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-4 md:p-6">
+        <div class="grid grid-cols-7 gap-2 md:gap-4 mb-4 text-center font-black text-gray-400 text-[10px] md:text-xs uppercase tracking-wider">
+          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 md:gap-2">
+          <% (1..31).each do |day| %>
+            <% day_fixtures = @upcoming_fixtures.select { |f| Time.parse(f.dig("fixture", "date")).day == day } if @upcoming_fixtures.any? %>
+            <div class="border border-gray-100 rounded-lg p-1 md:p-2 min-h-[70px] md:min-h-[100px] <%= day_fixtures&.any? ? 'bg-blue-50/80 border-blue-200' : 'bg-gray-50/50' %> transition-colors">
+              <div class="text-right text-[10px] md:text-xs font-bold <%= day_fixtures&.any? ? 'text-blue-700' : 'text-gray-400' %> mb-1 md:mb-2"><%= day %></div>
+              <% if day_fixtures&.any? %>
+                <div class="space-y-1">
+                  <% day_fixtures.take(2).each do |f| %>
+                    <%= link_to fixture_details_path(f.dig("fixture", "id")), data: { turbo_frame: "modal" }, class: "block bg-white p-1 md:p-1.5 rounded shadow-sm border border-blue-100 hover:border-blue-500 hover:shadow transition-all group" do %>
+                      <div class="flex justify-center items-center gap-1">
+                        <img src="<%= f.dig('teams', 'home', 'logo') %>" class="w-3 h-3 md:w-5 md:h-5 object-contain group-hover:scale-110 transition-transform">
+                        <span class="text-[8px] md:text-[10px] font-bold text-gray-300">v</span>
+                        <img src="<%= f.dig('teams', 'away', 'logo') %>" class="w-3 h-3 md:w-5 md:h-5 object-contain group-hover:scale-110 transition-transform">
+                      </div>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= turbo_frame_tag "modal" %>
+
+<script>
+  function switchTab(panelId, btn) {
+    document.getElementById('list-panel').classList.add('hidden');
+    document.getElementById('calendar-panel').classList.add('hidden');
+    document.getElementById(panelId).classList.remove('hidden');
+    
+    document.querySelectorAll('[data-tab-btn]').forEach(t => {
+      t.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+      t.classList.add('text-gray-600');
+    });
+    
+    btn.classList.remove('text-gray-600');
+    btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+  }
+</script>
